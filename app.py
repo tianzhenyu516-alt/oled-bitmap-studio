@@ -130,6 +130,7 @@ class App(tk.Tk):
                                            self.h.get(), self.threshold.get())
         except Exception as e:
             messagebox.showwarning("取模失败", str(e)); return
+        self.h.set(len(self.pixels)); self.w.set(len(self.pixels[0]))
         self.refresh()
 
     def from_image(self):

@@ -72,12 +72,22 @@ def render_text(text: str, font_path: str | None, size: int,
                 width: int, height: int, threshold: int = 128) -> Pixels:
     """Render text centered on width x height canvas -> 0/1 pixels."""
     from PIL import Image, ImageDraw, ImageFont
-    img = Image.new("L", (width, height), 0)
+    img = Image.new("L", (max(width, size * len(text)), height), 0)
     draw = ImageDraw.Draw(img)
+    if not font_path:
+        import os
+        for cand in [r"C:\Windows\Fonts\msyh.ttc", r"C:\Windows\Fonts\simhei.ttf",
+                     r"C:\Windows\Fonts\simsun.ttc",
+                     "/System/Library/Fonts/PingFang.ttc",
+                     "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+                     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"]:
+            if os.path.exists(cand):
+                font_path = cand; break
     font = (ImageFont.truetype(font_path, size) if font_path
             else ImageFont.load_default(size=size))
     bbox = draw.textbbox((0, 0), text, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    width = img.width
     draw.text(((width - tw) // 2 - bbox[0], (height - th) // 2 - bbox[1]),
               text, fill=255, font=font)
     px = img.load()
